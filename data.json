@@ -1,0 +1,15 @@
+{
+ "pinHash": "1a88aa58b999568d98d276df947b9d70d9907dd453da9f1fff5c35ebc0a6c1fa",
+ "intervalWeeks": 1,
+ "groupSize": 5,
+ "startMonday": "2026-12-14",
+ "duties": ["Tafel wischen", "Boden fegen", "Fenster und Lüften", "Mülldienst", "Blumen und Material"],
+ "students": [
+  "Alexandra Bodrug", "Marie Sophie Brehm", "Mark Buchauer", "Lea Bußkamp", "Emmi Dickmann",
+  "Marie Genschick", "Maya Haskan", "Leoni Sophia Hinz", "Sara Hossenyi", "Finja Hutschenreuter",
+  "Leon Alexander Iser", "Danylo Ivaniukhin", "Erik Jeschner", "Theo Herman Klein-Bölting", "Melia Kotzur",
+  "Philipp Kubasch", "Alexander Maaß", "Anna Majert", "Sophie Messing", "Marten Lee Schaffeld",
+  "Leonie Schmidt", "Oskar Schmitz", "Milla Sondermann", "Ina Tepaß", "Damon Connor Wieczorek"
+ ],
+ "notes": []
+}
