@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body style="margin:0">
+<title>Klassendienste 5E</title>
+<meta name="claude:search" content="Dienstplan für die Klasse 5E mit automatisch wechselnden Klassendiensten (Tafel, Boden, Fenster, Müll, Blumen) aus der Klassenliste, pro Woche oder alle zwei Wochen. Die Lehrkraft schaltet mit einer PIN einen Bereich frei, um Hinweise zu hinterlegen und Einstellungen zu ändern. Helles, freundliches Design in Türkis und Gelb, auch für Handys.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Montserrat:wght@700;800&display=swap">
+<style>
+/* Layout: grüner Tafelkopf, darunter eine schmale Spalte: Heute, Wochenplan, Hinweise, Lehrkraft-Bereich */
+:root{
+  --bg:#f4f8f7; --surface:#ffffff; --ink:#1f3b4d; --muted:#587080; --line:#d6e4e1;
+  --board:#1b4a44; --board-ink:#f1f7f5; --board-soft:#bcd9d2;
+  --chip:#e3f5f1; --chip-ink:#12433b; --sun:#ffd166; --sun-ink:#3d2f00; --today:#fff3cf;
+  --btn:#0e7c6b; --btn-ink:#ffffff; --danger:#b3342f; --focus:#0e7c6b;
+  --font-head:'Montserrat',system-ui,sans-serif; --font-body:'DM Sans',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11191c; --surface:#1a2428; --ink:#e5eef0; --muted:#98adb4; --line:#2b3b40;
+  --board:#0f2f2b; --board-ink:#eaf5f2; --board-soft:#8fb8af;
+  --chip:#21393a; --chip-ink:#c9efe6; --sun:#e0b04a; --sun-ink:#1d1600; --today:#3a3016;
+  --btn:#3cc5ae; --btn-ink:#08201c; --danger:#ff8c85; --focus:#3cc5ae; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11191c; --surface:#1a2428; --ink:#e5eef0; --muted:#98adb4; --line:#2b3b40;
+  --board:#0f2f2b; --board-ink:#eaf5f2; --board-soft:#8fb8af;
+  --chip:#21393a; --chip-ink:#c9efe6; --sun:#e0b04a; --sun-ink:#1d1600; --today:#3a3016;
+  --btn:#3cc5ae; --btn-ink:#08201c; --danger:#ff8c85; --focus:#3cc5ae; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--font-body)}
+*{box-sizing:border-box}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.board{background:var(--board);color:var(--board-ink);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 1.75rem);padding-bottom:1.75rem}
+.board h1{font:800 clamp(1.7rem,6vw,2.4rem)/1.1 var(--font-head);margin:0 0 .4rem;text-wrap:balance}
+.board p{margin:0;color:var(--board-soft)}
+main{padding-block:1.25rem 3rem;display:flex;flex-direction:column;gap:1.5rem}
+section{min-width:0}
+h2{font:700 1.15rem/1.3 var(--font-head);margin:0 0 .6rem;text-wrap:balance}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.now{background:var(--sun);color:var(--sun-ink);border-radius:14px;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.35rem}
+.now .label{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+.now .what{font:700 1.3rem/1.25 var(--font-head)}
+.now .who{font-weight:500}
+.nav{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+.nav .week{font-weight:700}
+.day{display:grid;grid-template-columns:11rem 1fr;gap:.2rem 1rem;padding:.85rem 1rem;border-top:1px solid var(--line);min-width:0}
+.day:first-child{border-top:0}
+.day.today{background:var(--today)}
+.dayname{font-weight:700}
+.dayname small{display:block;font-weight:400;color:var(--muted)}
+.duty{color:var(--muted);font-size:.95rem}
+.names{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.25rem}
+.chip{background:var(--chip);color:var(--chip-ink);border-radius:999px;padding:.15rem .7rem;font-weight:500;overflow-wrap:anywhere}
+.empty{color:var(--muted)}
+.meta{color:var(--muted);font-size:.9rem;margin:.5rem 0 0}
+button{font:500 .95rem var(--font-body);border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:.5rem .9rem;cursor:pointer}
+button.primary{background:var(--btn);border-color:var(--btn);color:var(--btn-ink);font-weight:700}
+button.danger{color:var(--danger)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.notes{display:flex;flex-direction:column;gap:.6rem}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.8rem 1rem;display:flex;gap:.75rem;justify-content:space-between;align-items:flex-start}
+.note p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.note time{display:block;color:var(--muted);font-size:.85rem;margin-top:.2rem}
+.teacher{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem}
+.teacher form,.grid{display:grid;gap:.8rem}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(10rem,1fr))}
+label{display:flex;flex-direction:column;gap:.25rem;font-weight:500;font-size:.95rem;min-width:0}
+input,textarea,select{font:400 1rem var(--font-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.55rem .7rem;width:100%;min-width:0}
+textarea{resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.status{min-height:1.4rem;font-size:.95rem;margin:.4rem 0 0}
+.status.err{color:var(--danger)}
+hr{border:0;border-top:1px solid var(--line);margin:1rem 0}
+@media (max-width:520px){.day{grid-template-columns:1fr}}
+</style>
+
+<header class="board"><div class="wrap">
+  <h1>Klassendienste 5E</h1>
+  <p id="sub">Wer ist diese Woche dran?</p>
+</div></header>
+
+<div class="wrap"><main>
+  <section id="today" aria-live="polite"></section>
+
+  <section>
+    <h2>Dienste der Woche</h2>
+    <div class="nav">
+      <button id="prev" type="button">‹ Vorherige</button>
+      <span class="week" id="weeklabel"></span>
+      <button id="next" type="button">Nächste ›</button>
+    </div>
+    <div class="card" id="week"></div>
+    <p class="meta" id="rule"></p>
+    <div class="row" style="margin-top:.5rem"><button id="cur" type="button">Zur aktuellen Woche</button></div>
+  </section>
+
+  <section>
+    <h2>Hinweise der Lehrkraft</h2>
+    <div class="notes" id="notes"></div>
+  </section>
+
+  <section>
+    <h2>Lehrkraft-Bereich</h2>
+    <div class="teacher" id="teacher"></div>
+  </section>
+</main></div>
+
+<script>
+(function () {
+  var DAYS = ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag'];
+  var S = null, offset = 0, baseOffset = 0, unlocked = false, fails = 0, lockUntil = 0, status = {msg:'', err:false};
+  var $ = function (id) { return document.getElementById(id); };
+  var mod = function (a, n) { return ((a % n) + n) % n; };
+  var fmt = new Intl.DateTimeFormat('de-DE', {day:'numeric', month:'long'});
+  var fmtFull = new Intl.DateTimeFormat('de-DE', {day:'numeric', month:'long', year:'numeric'});
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function parseDay(s) { var p = String(s).split('-').map(Number); return new Date(p[0], p[1]-1, p[2], 12); }
+  function iso(d) { return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  function mondayOf(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12); x.setDate(x.getDate() - mod(x.getDay()+6, 7)); return x; }
+  function addDays(d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12); x.setDate(x.getDate()+n); return x; }
+  function isoWeek(d) {
+    var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    var day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day);
+    var y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    return Math.ceil(((t - y0) / 864e5 + 1) / 7);
+  }
+
+  /* Automatische Rotation: pro Zeitraum (1 oder 2 Wochen) kommt die nächste Gruppe aus der Klassenliste dran.
+     Nach einem kompletten Durchlauf der Liste verschieben sich die Dienste, damit jeder mal etwas anderes macht. */
+  function planFor(monday) {
+    var n = S.students.length, D = S.duties.length, g = Math.min(S.groupSize, n);
+    var w = Math.round((monday - mondayOf(parseDay(S.startMonday))) / 6048e5);
+    var p = Math.floor(w / S.intervalWeeks);
+    var days = S.duties.map(function () { return []; });
+    for (var k = 0; k < g; k++) {
+      var q = p * g + k;
+      days[mod(k + Math.floor(q / n), D)].push(S.students[mod(q, n)]);
+    }
+    return days;
+  }
+
+  function chips(names) {
+    var box = el('div', 'names');
+    if (!names.length) { box.appendChild(el('span', 'empty', 'Niemand eingeteilt')); return box; }
+    names.forEach(function (n) { box.appendChild(el('span', 'chip', n)); });
+    return box;
+  }
+
+  function renderToday() {
+    var now = new Date(), box = $('today'); box.textContent = '';
+    var mon = mondayOf(now), I = S.intervalWeeks === 2 ? 2 : 1;
+    var w = Math.round((mon - mondayOf(parseDay(S.startMonday))) / 6048e5);
+    var nextW = (Math.floor(w / I) + 1) * I - w;
+    var next = addDays(mon, nextW * 7);
+    var card = el('div', 'now');
+    card.appendChild(el('div', 'label', 'Nächster Wechsel'));
+    card.appendChild(el('div', 'what', 'Montag, ' + fmtFull.format(next)));
+    card.appendChild(el('div', 'who', 'Die Dienste wechseln ' + (I === 2 ? 'alle zwei Wochen' : 'jede Woche') + ' am Montag von selbst.'));
+    box.appendChild(card);
+  }
+
+  function renderWeek() {
+    var now = new Date(), mon = addDays(mondayOf(now), offset * 7), fri = addDays(mon, 4);
+    var plan = planFor(mon), box = $('week');
+    $('weeklabel').textContent = 'Woche ' + isoWeek(mon) + ' · ' + fmt.format(mon) + ' – ' + fmt.format(fri);
+    $('sub').textContent = offset === baseOffset ? 'Aktuelle Woche: ' + fmt.format(mon) + ' bis ' + fmtFull.format(fri) : 'Plan für ' + fmt.format(mon) + ' bis ' + fmtFull.format(fri);
+    box.textContent = '';
+    S.duties.forEach(function (d, i) {
+      var row = el('div', 'day');
+      row.appendChild(el('div', 'dayname', d));
+      row.appendChild(chips(plan[i]));
+      box.appendChild(row);
+    });
+    $('rule').textContent = 'Jeden Montag rückt der Plan automatisch weiter: ' + Math.min(S.groupSize, S.students.length) + ' Kinder pro Wechsel, der Reihe nach durch die Klassenliste.';
+    $('cur').hidden = offset === baseOffset;
+  }
+
+  function renderNotes() {
+    var box = $('notes'); box.textContent = '';
+    var list = (S.notes || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+    if (!list.length) { box.appendChild(el('p', 'empty', 'Zurzeit gibt es keine Hinweise.')); return; }
+    list.forEach(function (n) {
+      var wrap = el('div', 'note'), left = el('div');
+      left.appendChild(el('p', null, n.text));
+      var t = el('time', null, fmtFull.format(parseDay(n.date))); left.appendChild(t);
+      wrap.appendChild(left);
+      if (unlocked) {
+        var del = el('button', 'danger', 'Löschen'); del.type = 'button';
+        del.addEventListener('click', function () { S.notes = S.notes.filter(function (x) { return x.id !== n.id; }); renderNotes(); persist('Hinweis gelöscht.'); });
+        wrap.appendChild(del);
+      }
+      box.appendChild(wrap);
+    });
+  }
+
+  function setStatus(msg, err) { status = {msg: msg, err: !!err}; var s = $('status'); if (s) { s.textContent = msg; s.className = 'status' + (err ? ' err' : ''); } }
+
+  async function sha(s) {
+    var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('5E:' + s));
+    return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+  }
+
+  async function persist(okMsg) {
+    var art = null;
+    try { art = window.claude && await window.claude.use('artifact'); } catch (e) {}
+    if (!art) { setStatus('Speichern ist hier nicht möglich. Die Änderung gilt nur, solange die Seite offen ist.', true); return false; }
+    try {
+      await art.publish({'data.json': {content: JSON.stringify(S, null, 1), contentType: 'application/json'}});
+      setStatus(okMsg || 'Gespeichert.', false); return true;
+    } catch (e) {
+      var c = e && e.code;
+      if (c === 'conflict') setStatus('Gleichzeitig hat jemand anderes gespeichert. Die Seite lädt neu, bitte nochmal versuchen.', true);
+      else if (c === 'rate_limited') setStatus('Zu viele Speicherungen hintereinander. Bitte kurz warten.', true);
+      else if (c === 'not_writer' || c === 'not_granted' || c === 'consent_required' || c === 'capability_disabled') setStatus('Speichern geht nur mit Bearbeitungsrechten für diese Seite. Die Änderung gilt nur, solange die Seite offen ist.', true);
+      else setStatus('Speichern hat nicht geklappt. Bitte später nochmal versuchen.', true);
+      return false;
+    }
+  }
+
+  function renderTeacher() {
+    var box = $('teacher'); box.textContent = '';
+    if (!unlocked) {
+      var f = el('form'); var l = el('label', null, 'PIN der Lehrkraft');
+      var inp = el('input'); inp.id = 'pin'; inp.type = 'password'; inp.inputMode = 'numeric'; inp.autocomplete = 'off'; inp.maxLength = 12;
+      l.appendChild(inp); f.appendChild(l);
+      var row = el('div', 'row'); var b = el('button', 'primary', 'Freischalten'); b.type = 'submit'; row.appendChild(b); f.appendChild(row);
+      var s = el('p', 'status'); s.id = 'status'; f.appendChild(s);
+      f.addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        if (Date.now() < lockUntil) { setStatus('Zu viele Versuche. Bitte kurz warten.', true); return; }
+        var h; try { h = await sha(inp.value.trim()); } catch (e) { setStatus('Die PIN-Prüfung geht in diesem Browser nicht.', true); return; }
+        if (h === S.pinHash) { unlocked = true; fails = 0; status = {msg:'', err:false}; renderTeacher(); renderNotes(); }
+        else { fails++; if (fails >= 5) { lockUntil = Date.now() + 30000; fails = 0; } setStatus('Die PIN stimmt nicht.', true); inp.value = ''; inp.focus(); }
+      });
+      box.appendChild(f); setStatus(status.msg, status.err); return;
+    }
+
+    var form = el('form');
+    // neuer Hinweis
+    var lN = el('label', null, 'Neuer Hinweis für die Klasse'); var ta = el('textarea'); ta.id = 'newnote'; ta.rows = 3; ta.maxLength = 600; lN.appendChild(ta); form.appendChild(lN);
+    var addRow = el('div', 'row'); var add = el('button', 'primary', 'Hinweis veröffentlichen'); add.type = 'button';
+    add.addEventListener('click', function () {
+      var t = ta.value.trim(); if (!t) { setStatus('Bitte zuerst einen Text eingeben.', true); return; }
+      S.notes = S.notes || []; S.notes.push({id: Date.now().toString(36), text: t, date: iso(new Date())});
+      ta.value = ''; renderNotes(); persist('Hinweis veröffentlicht.');
+    });
+    addRow.appendChild(add); form.appendChild(addRow); form.appendChild(el('hr'));
+
+    // Einstellungen
+    form.appendChild(el('h2', null, 'Einstellungen'));
+    var g2 = el('div', 'grid two');
+    var lI = el('label', null, 'Wechsel'); var sel = el('select'); sel.id = 'interval';
+    [[1,'jede Woche'],[2,'alle zwei Wochen']].forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; if (S.intervalWeeks === o[0]) op.selected = true; sel.appendChild(op); });
+    lI.appendChild(sel); g2.appendChild(lI);
+    var lG = el('label', null, 'Kinder pro Wechsel'); var ig = el('input'); ig.id = 'group'; ig.type = 'number'; ig.min = 1; ig.max = 25; ig.value = S.groupSize; lG.appendChild(ig); g2.appendChild(lG);
+    var lS = el('label', null, 'Start (Montag der ersten Woche)'); var is = el('input'); is.id = 'start'; is.type = 'date'; is.value = S.startMonday; lS.appendChild(is); g2.appendChild(lS);
+    form.appendChild(g2);
+    var lD = el('label', null, 'Dienste (eine Zeile pro Dienst)'); var td = el('textarea'); td.id = 'duties'; td.rows = 5; td.value = S.duties.join('\n'); lD.appendChild(td); form.appendChild(lD);
+    var lL = el('label', null, 'Klassenliste (ein Name pro Zeile, die Reihenfolge bestimmt, wer wann dran ist)'); var tl = el('textarea'); tl.id = 'students'; tl.rows = 10; tl.value = S.students.join('\n'); lL.appendChild(tl); form.appendChild(lL);
+    var lP = el('label', null, 'Neue PIN (4 bis 8 Ziffern, leer lassen zum Behalten)'); var ip = el('input'); ip.id = 'newpin'; ip.type = 'password'; ip.inputMode = 'numeric'; ip.autocomplete = 'new-password'; ip.maxLength = 8; lP.appendChild(ip); form.appendChild(lP);
+
+    var row = el('div', 'row');
+    var save = el('button', 'primary', 'Einstellungen speichern'); save.type = 'submit';
+    var lock = el('button', null, 'Sperren'); lock.type = 'button';
+    lock.addEventListener('click', function () { unlocked = false; status = {msg:'', err:false}; renderTeacher(); renderNotes(); });
+    row.appendChild(save); row.appendChild(lock); form.appendChild(row);
+    var s = el('p', 'status'); s.id = 'status'; form.appendChild(s);
+
+    form.addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      var students = tl.value.split('\n').map(function (x) { return x.trim().replace(/\s+/g, ' '); }).filter(Boolean);
+      var duties = td.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      var gs = parseInt(ig.value, 10);
+      if (!students.length) { setStatus('Die Klassenliste darf nicht leer sein.', true); return; }
+      if (!duties.length) { setStatus('Bitte mindestens einen Dienst eintragen.', true); return; }
+      if (!(gs >= 1)) { setStatus('Mindestens 1 Kind pro Wechsel.', true); return; }
+      if (!is.value) { setStatus('Bitte ein Startdatum wählen.', true); return; }
+      var newPin = ip.value.trim();
+      if (newPin && !/^\d{4,8}$/.test(newPin)) { setStatus('Die PIN braucht 4 bis 8 Ziffern.', true); return; }
+      if (newPin) { try { S.pinHash = await sha(newPin); } catch (e) { setStatus('Die PIN-Änderung geht in diesem Browser nicht.', true); return; } }
+      S.students = students; S.duties = duties; S.groupSize = Math.min(gs, students.length);
+      S.intervalWeeks = parseInt(sel.value, 10) === 2 ? 2 : 1; S.startMonday = iso(mondayOf(parseDay(is.value)));
+      ip.value = ''; renderAll(); persist('Einstellungen gespeichert.');
+    });
+    box.appendChild(form); setStatus(status.msg, status.err);
+  }
+
+  function renderAll() { renderToday(); renderWeek(); renderNotes(); renderTeacher(); }
+
+  $('prev').addEventListener('click', function () { offset--; renderWeek(); });
+  $('next').addEventListener('click', function () { offset++; renderWeek(); });
+  $('cur').addEventListener('click', function () { offset = baseOffset; renderWeek(); });
+
+  var wd = mod(new Date().getDay()+6, 7); baseOffset = wd > 4 ? 1 : 0; offset = baseOffset;
+
+  fetch('data.json', {cache:'no-store'}).then(function (r) { return r.json(); }).then(function (d) {
+    if (!d || !Array.isArray(d.students) || !Array.isArray(d.duties)) throw new Error('bad');
+    S = d; S.notes = Array.isArray(S.notes) ? S.notes : []; renderAll();
+  }).catch(function () {
+    $('today').textContent = ''; $('week').appendChild(el('p', 'empty', 'Der Plan konnte nicht geladen werden. Bitte die Seite neu öffnen.'));
+  });
+})();
+</script>
+
+</body></html>
